@@ -1363,12 +1363,22 @@ function aparelho(){
 function registrarSenhaErrada(email){
   try{ firebase.database().ref('tentativas').push({email: String(email || '').slice(0, 100), aparelho: aparelho().slice(0, 100), quando: firebase.database.ServerValue.TIMESTAMP}); }catch(err){}
 }
+// Limite de tentativas de login: no máximo 5 a cada 15 min (por dispositivo). Complementa a proteção do Firebase, que já bloqueia por IP no servidor.
+var RL_KEY='rl_login_ftv', RL_MAX=5, RL_WIN=15*60*1000;
+function rlArr(){ try{ return JSON.parse(localStorage.getItem(RL_KEY))||[]; }catch(_){ return []; } }
+function rlPurge(){ var n=Date.now(), a=rlArr().filter(function(t){return n-t<RL_WIN;}); try{ localStorage.setItem(RL_KEY, JSON.stringify(a)); }catch(_){} return a; }
+function rlBloqueado(){ var a=rlPurge(); if(a.length<RL_MAX) return 0; var r=RL_WIN-(Date.now()-Math.min.apply(null,a)); return r>0?r:0; }
+function rlFalha(){ var a=rlPurge(); a.push(Date.now()); try{ localStorage.setItem(RL_KEY, JSON.stringify(a)); }catch(_){} }
+function rlLimpar(){ try{ localStorage.setItem(RL_KEY, '[]'); }catch(_){} }
+function rlMin(ms){ return Math.max(1, Math.ceil(ms/60000)); }
 senhaForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const email = emailInput.value.trim(), senha = senhaInput.value;
   senhaMsg.className = '';
   if(!email || !senha){ senhaMsg.textContent = 'Digite o e-mail e a senha.'; tremerSenha(); return; }
   if(typeof firebase === 'undefined' || !firebase.auth){ senhaMsg.textContent = 'Sem internet. Tente de novo.'; return; }
+  var _bloq = rlBloqueado();
+  if(_bloq > 0){ senhaMsg.textContent = 'Muitas tentativas de login. Tente de novo em ' + rlMin(_bloq) + ' min.'; tremerSenha(); return; }
   senhaMsg.textContent = 'Entrando…';
   firebase.auth().signInWithEmailAndPassword(email, senha).then((cred) => {
     // só a conta do organizador pode gravar no banco: outra conta nem entra no modo organizador
@@ -1377,14 +1387,14 @@ senhaForm.addEventListener('submit', (e) => {
       senhaMsg.textContent = 'Esta conta não é a do organizador. Entre com o e-mail de organizador do futvôlei.';
       senhaInput.value = ''; tremerSenha(); return;
     }
-    senhaMsg.textContent = ''; entrarAdmin(); registrarAcesso();
+    rlLimpar(); senhaMsg.textContent = ''; entrarAdmin(); registrarAcesso();
   }).catch((err) => {
     const cod = err && err.code || '';
     senhaMsg.textContent = cod === 'auth/too-many-requests' ? 'Muitas tentativas. Espere alguns minutos.' : cod === 'auth/network-request-failed' ? 'Sem internet. Tente de novo.' : 'E-mail ou senha incorretos.';
     senhaInput.value = '';
     senhaInput.focus();
     tremerSenha();
-    if(cod !== 'auth/network-request-failed') registrarSenhaErrada(email);
+    if(cod !== 'auth/network-request-failed'){ registrarSenhaErrada(email); rlFalha(); var _b2 = rlBloqueado(); if(_b2 > 0){ senhaMsg.textContent = 'Muitas tentativas de login. Tente de novo em ' + rlMin(_b2) + ' min.'; } }
   });
 });
 document.getElementById('esqueciBtn').addEventListener('click', () => {
