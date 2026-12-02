@@ -1371,14 +1371,28 @@ function rlBloqueado(){ var a=rlPurge(); if(a.length<RL_MAX) return 0; var r=RL_
 function rlFalha(){ var a=rlPurge(); a.push(Date.now()); try{ localStorage.setItem(RL_KEY, JSON.stringify(a)); }catch(_){} }
 function rlLimpar(){ try{ localStorage.setItem(RL_KEY, '[]'); }catch(_){} }
 function rlMin(ms){ return Math.max(1, Math.ceil(ms/60000)); }
+// Durante o bloqueio, trava o campo de senha e o botão, com contagem regressiva, e libera sozinho quando o tempo acaba.
+var rlTimer=null;
+function rlAplicar(){
+  var btn=senhaForm.querySelector('button[type="submit"]')||senhaForm.querySelector('button');
+  if(rlTimer) clearInterval(rlTimer);
+  function tick(){
+    var left=rlBloqueado();
+    if(left<=0){ clearInterval(rlTimer); rlTimer=null; if(senhaInput) senhaInput.disabled=false; if(btn) btn.disabled=false; senhaMsg.className=''; senhaMsg.textContent=''; return; }
+    if(senhaInput) senhaInput.disabled=true; if(btn) btn.disabled=true;
+    var m=Math.floor(left/60000), s=Math.floor((left%60000)/1000);
+    senhaMsg.className=''; senhaMsg.textContent='Muitas tentativas. Aguarde '+m+' min '+(s<10?'0':'')+s+' s para tentar de novo.';
+  }
+  tick(); rlTimer=setInterval(tick,1000);
+}
+if(rlBloqueado()>0) rlAplicar();
 senhaForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const email = emailInput.value.trim(), senha = senhaInput.value;
   senhaMsg.className = '';
   if(!email || !senha){ senhaMsg.textContent = 'Digite o e-mail e a senha.'; tremerSenha(); return; }
   if(typeof firebase === 'undefined' || !firebase.auth){ senhaMsg.textContent = 'Sem internet. Tente de novo.'; return; }
-  var _bloq = rlBloqueado();
-  if(_bloq > 0){ senhaMsg.textContent = 'Muitas tentativas de login. Tente de novo em ' + rlMin(_bloq) + ' min.'; tremerSenha(); return; }
+  if(rlBloqueado() > 0){ rlAplicar(); tremerSenha(); return; }
   senhaMsg.textContent = 'Entrando…';
   firebase.auth().signInWithEmailAndPassword(email, senha).then((cred) => {
     // só a conta do organizador pode gravar no banco: outra conta nem entra no modo organizador
@@ -1394,7 +1408,7 @@ senhaForm.addEventListener('submit', (e) => {
     senhaInput.value = '';
     senhaInput.focus();
     tremerSenha();
-    if(cod !== 'auth/network-request-failed'){ registrarSenhaErrada(email); rlFalha(); var _b2 = rlBloqueado(); if(_b2 > 0){ senhaMsg.textContent = 'Muitas tentativas de login. Tente de novo em ' + rlMin(_b2) + ' min.'; } }
+    if(cod !== 'auth/network-request-failed'){ registrarSenhaErrada(email); rlFalha(); if(rlBloqueado() > 0){ rlAplicar(); } }
   });
 });
 document.getElementById('esqueciBtn').addEventListener('click', () => {
