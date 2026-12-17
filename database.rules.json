@@ -5,7 +5,7 @@
 
     "chaveamento": {
       ".read": true,
-      ".write": "auth != null && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')"
+      ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')"
     },
 
     "bola": {
@@ -13,8 +13,8 @@
       "position": {
         ".write": true,
         ".validate": "newData.hasChildren(['x', 'y']) && newData.child('x').isNumber() && newData.child('y').isNumber()",
-        "x": { ".validate": "newData.isNumber()" },
-        "y": { ".validate": "newData.isNumber()" },
+        "x": { ".validate": "newData.isNumber() && newData.val() >= -10000 && newData.val() <= 10000" },
+        "y": { ".validate": "newData.isNumber() && newData.val() >= -10000 && newData.val() <= 10000" },
         "$outro": { ".validate": false }
       },
       "$outro": { ".validate": false }
@@ -31,8 +31,8 @@
     },
 
     "acessos": {
-      ".read": "auth != null && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
-      ".write": "auth != null && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
       ".indexOn": ["quando"],
       "$id": {
         ".validate": "newData.hasChildren(['uid', 'aparelho', 'quando']) && newData.child('uid').val() === auth.uid && newData.child('quando').val() === now",
@@ -44,11 +44,10 @@
     },
 
     "tentativas": {
-      ".read": "auth != null && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
-      ".write": "auth != null && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
+      ".read": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && (auth.uid === 'avff5wdGl1RyJRldSsifL7SvVOa2' || auth.uid === 'gftmX0dZAkN9gXNe5Cpahlyr1lF2')",
       ".indexOn": ["quando"],
       "$id": {
-        ".write": "!data.exists() && newData.exists()",
         ".validate": "newData.hasChildren(['email', 'aparelho', 'quando']) && newData.child('quando').val() === now",
         "email": { ".validate": "newData.isString() && newData.val().length <= 100" },
         "aparelho": { ".validate": "newData.isString() && newData.val().length <= 100" },
