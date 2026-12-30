@@ -315,17 +315,51 @@ body::after{animation:giraBolaCentro 45s linear infinite}
 #sortFab{display:flex;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:65;width:58px;height:58px;border-radius:50%;border:none;background:var(--gold);color:#241b06;font-size:34px;font-weight:800;line-height:1;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 3px rgba(242,193,78,.25)}
 #sortFab:hover,#sortFab:focus-visible{filter:brightness(1.08);box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 18px rgba(242,193,78,.7);outline:none}
 #sortFab:active{transform:scale(.94)}
-#sortCamp option{background:#072530;color:var(--ink)}
-.card-sorteio{width:min(520px,100%);max-height:90vh;overflow:auto}
-.sort-lados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sort-lados .txt,.sort-fixas{margin-bottom:4px}
-.sort-cont{font-size:11px;color:var(--dim);margin-bottom:8px}
-.sort-res{list-style:none;display:grid;gap:6px;margin:10px 0;padding:0}
-.sort-res li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#072530;border:1px solid var(--gold-dim);color:var(--ink);font-size:14px}
-.sort-res li .tag{flex:0 0 auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;padding:2px 7px}
-.sort-aviso{color:#ffcf8a;font-size:12px;margin:4px 0 8px}
 .sort-abrir{width:100%;margin:2px 0 10px}
-@media (max-width:420px){.sort-lados{grid-template-columns:1fr}}
+.sort-panel{align-items:flex-start;overflow:auto}
+.card.card-sorteio{width:min(560px,100%);margin:auto;padding:0 18px 18px;background:linear-gradient(180deg,#0f3a45,#0b2f38)}
+.sort-topo{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -18px 4px;padding:16px 18px 10px;background:linear-gradient(#0f3a45 75%,rgba(15,58,69,0))}
+.sort-kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.card .sort-tit{font-size:20px;letter-spacing:.02em;text-indent:0;text-transform:none;color:var(--gold-2);margin:2px 0 0;font-weight:800}
+.sort-x{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-dim);background:rgba(7,37,48,.8);color:var(--gold-2);font-size:16px;cursor:pointer}
+.sort-sub{color:var(--dim);font-size:12.5px;line-height:1.45;margin:0 0 12px}
+.sort-lados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sort-lado{--ac:var(--gold);background:#072530;border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--ac);border-radius:12px;padding:10px}
+.sort-lado.apr{--ac:#6fd3a8}
+.sort-lado.fixa{--ac:#8ec5ff;margin-bottom:12px}
+.sort-lado-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;color:var(--ink);margin-bottom:6px;cursor:text}
+.sort-lado-h b{min-width:26px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--ac);color:#06222a;font-size:12px}
+.sort-lado textarea{width:100%;resize:vertical;border:none;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:15px;line-height:1.55;padding:0}
+.sort-lado textarea::placeholder{color:rgba(143,179,181,.55)}
+.sort-lado:focus-within{border-color:var(--ac)}
+.sort-dica{font-size:11px;color:var(--dim);margin-top:4px}
+.sort-go{width:100%;font-size:15px;padding:14px;border-radius:12px;box-shadow:0 8px 22px rgba(242,193,78,.25)}
+.sort-wide{width:100%;margin-top:10px;padding:12px}
+.sort-aviso{color:#ffcf8a;background:rgba(255,170,60,.1);border:1px solid rgba(255,170,60,.35);border-radius:10px;padding:8px 10px;font-size:12.5px;margin:10px 0 0}
+.sort-sec-h{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.sort-sec-h b{letter-spacing:0;text-transform:none;color:var(--dim);font-weight:600;font-size:12px}
+.sort-res{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0;padding:0}
+.sort-dupla{position:relative;background:#072530;border:1px solid var(--gold-dim);border-radius:12px;padding:10px 10px 9px 42px;min-height:64px;animation:sortEntra .35s ease both}
+.sort-dupla .num{position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241b06;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sort-dupla .p{display:block;color:var(--ink);font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.sort-dupla .e{display:block;color:var(--dim);font-size:11px;line-height:1.2}
+.sort-dupla .tag{display:inline-block;margin-top:6px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 7px;border:1px solid currentColor;color:var(--gold-2)}
+.sort-dupla.fixa{border-color:rgba(142,197,255,.45)}
+.sort-dupla.fixa .tag{color:#8ec5ff}
+.sort-dupla.mesmo .tag{color:#ffcf8a}
+.sort-jogos{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.sort-jogo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#072530;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;animation:sortEntra .35s ease both}
+.sort-jogo .lbl-j{grid-column:1/-1;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.sort-jogo .d{font-weight:700;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.sort-jogo .d:last-child{text-align:right}
+.sort-jogo .x{font-weight:800;color:var(--gold)}
+.sort-jogo.folga{grid-template-columns:1fr}
+@keyframes sortEntra{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:560px){
+  .sort-panel{padding:0}
+  .card.card-sorteio{width:100%;min-height:100%;border-radius:0;border:none;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){.sort-lados{grid-template-columns:1fr}}
 .card-atletas{width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column}
 .atl-resumo{color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:-4px 0 10px}
 #atletasBusca{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--gold-dim);background:#072530;color:var(--ink);font-size:15px;outline:none;margin-bottom:10px}
@@ -599,34 +633,46 @@ body.adm-fechado #adminBar,body.adm-fechado #admCamp{display:none!important}
 
 <button id="sortFab" type="button" aria-label="Sorteio de duplas" title="Sorteio de duplas">+</button>
 
-<div id="sorteioPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="sorteioTit">
+<div id="sorteioPanel" class="panel sort-panel" role="dialog" aria-modal="true" aria-labelledby="sorteioTit">
   <div class="card card-sorteio">
-    <h2 id="sorteioTit">Sorteio de duplas</h2>
-    <label class="lbl" for="sortCamp">Campeonato</label>
-    <select id="sortCamp" class="txt"></select>
-    <p class="hint" style="margin:0 0 8px">Um nome por linha. Cada dupla sorteada sai com 1 atleta do lado bom e 1 do lado aprendiz.</p>
-    <div class="sort-lados">
+    <div class="sort-topo">
       <div>
-        <label class="lbl" for="sortBom">⭐ Lado bom</label>
-        <textarea id="sortBom" class="txt" rows="7" placeholder="Guga&#10;Tico&#10;Ceará&#10;..."></textarea>
-        <div class="sort-cont" id="sortBomN"></div>
+        <div class="sort-kicker">Futvôlei</div>
+        <h2 id="sorteioTit" class="sort-tit">🎲 Sorteio de duplas</h2>
       </div>
-      <div>
-        <label class="lbl" for="sortApr">🌱 Lado aprendiz</label>
-        <textarea id="sortApr" class="txt" rows="7" placeholder="Bino&#10;Teco&#10;Jão&#10;..."></textarea>
-        <div class="sort-cont" id="sortAprN"></div>
+      <button type="button" id="sortFechar" class="sort-x" aria-label="Fechar">✕</button>
+    </div>
+    <p class="sort-sub">Escreva um nome por linha. Cada dupla sai com 1 atleta do lado bom e 1 do lado aprendiz.</p>
+    <div class="sort-lados">
+      <div class="sort-lado bom">
+        <label class="sort-lado-h" for="sortBom"><span>⭐ Lado bom</span><b id="sortBomN">0</b></label>
+        <textarea id="sortBom" rows="6" placeholder="Guga&#10;Tico&#10;Ceará"></textarea>
+      </div>
+      <div class="sort-lado apr">
+        <label class="sort-lado-h" for="sortApr"><span>🌱 Lado aprendiz</span><b id="sortAprN">0</b></label>
+        <textarea id="sortApr" rows="6" placeholder="Bino&#10;Teco&#10;Jão"></textarea>
       </div>
     </div>
-    <label class="lbl" for="sortFixas">🤝 Duplas fixas (não entram no sorteio) — uma dupla por linha</label>
-    <textarea id="sortFixas" class="txt sort-fixas" rows="3" placeholder="Pingola &amp; Russo&#10;Neto &amp; Cascão"></textarea>
-    <div class="sort-cont" id="sortFixasN"></div>
-    <div class="row"><button type="button" id="sortSortear" class="btn">🎲 Sortear duplas</button></div>
+    <div class="sort-lado fixa">
+      <label class="sort-lado-h" for="sortFixas"><span>🤝 Duplas fixas</span><b id="sortFixasN">0</b></label>
+      <textarea id="sortFixas" rows="2" placeholder="Pingola &amp; Russo&#10;Neto &amp; Cascão"></textarea>
+      <div class="sort-dica">Uma dupla por linha. Elas não entram no sorteio, mas entram nos confrontos.</div>
+    </div>
+    <button type="button" id="sortSortear" class="btn sort-go">🎲 Sortear duplas</button>
     <div id="sortAviso" class="sort-aviso" hidden></div>
-    <ol id="sortRes" class="sort-res" aria-live="polite"></ol>
-    <div class="hint" id="sortHint"></div>
-    <div class="row" style="margin-top:12px">
-      <button type="button" id="sortUsar" class="btn" disabled>Usar estas duplas na chave</button>
-      <button type="button" id="sortFechar" class="btn ghost">Voltar</button>
+    <div id="sortResBox" hidden>
+      <div class="sort-sec-h"><span>Duplas</span><b id="sortTotal"></b></div>
+      <ol id="sortRes" class="sort-res" aria-live="polite"></ol>
+      <div id="sortJogosBox">
+        <button type="button" id="sortConfrontos" class="btn ghost sort-wide">⚔️ Sortear confrontos</button>
+        <div id="sortJogosSec" hidden>
+          <div class="sort-sec-h"><span>Confrontos</span><b id="sortJogosN"></b></div>
+          <ol id="sortJogos" class="sort-jogos" aria-live="polite"></ol>
+        </div>
+      </div>
+      <button type="button" id="sortCopiar" class="btn ghost sort-wide">📋 Copiar resultado</button>
+      <div class="hint" id="sortHint"></div>
+      <button type="button" id="sortUsar" class="btn sort-wide" hidden>Usar estas duplas na chave</button>
     </div>
   </div>
 </div>
@@ -1873,75 +1919,90 @@ document.getElementById('qtdFechar').addEventListener('click', () => qtdPanel.cl
 qtdPanel.addEventListener('click', (e) => { if(e.target === qtdPanel) qtdPanel.classList.remove('open'); });
 
 // ---------- sorteio de duplas: lado bom × lado aprendiz + duplas fixas ----------
+// Pelo botão "+" é um sorteio livre (sem campeonato). Pelo "👥 Duplas" do campeonato, o resultado pode ir pra chave.
 const sorteioPanel = document.getElementById('sorteioPanel');
 const sortBom = document.getElementById('sortBom');
 const sortApr = document.getElementById('sortApr');
 const sortFixas = document.getElementById('sortFixas');
 const sortRes = document.getElementById('sortRes');
+const sortResBox = document.getElementById('sortResBox');
 const sortAviso = document.getElementById('sortAviso');
 const sortHint = document.getElementById('sortHint');
 const sortUsar = document.getElementById('sortUsar');
+const sortJogos = document.getElementById('sortJogos');
+const sortJogosSec = document.getElementById('sortJogosSec');
 const SORTEIO_KEY = 'ftv_sorteio_';
-let sortDuplas = [], sortDoFab = false;
+let sortDuplas = [], sortConfr = [], sortModo = 'livre';   // 'livre' (botão +) ou 'camp' (👥 Duplas)
 function linhas(t, max){ return t.split(/\r?\n/).map((x) => x.trim().slice(0, max)).filter(Boolean); }
+function sortChave(){ return SORTEIO_KEY + (sortModo === 'camp' && qtdCamp ? qtdCamp.id : 'livre'); }
 function sortSalvarRascunho(){
-  if(!qtdCamp) return;
-  try{ localStorage.setItem(SORTEIO_KEY + qtdCamp.id, JSON.stringify({bom: sortBom.value, apr: sortApr.value, fixas: sortFixas.value})); }catch(e){}
+  try{ localStorage.setItem(sortChave(), JSON.stringify({bom: sortBom.value, apr: sortApr.value, fixas: sortFixas.value, duplas: sortDuplas, jogos: sortConfr})); }catch(e){}
 }
 function sortContar(){
-  const nb = linhas(sortBom.value, 18).length, na = linhas(sortApr.value, 18).length, nf = linhas(sortFixas.value, MAX_NOME).length;
-  document.getElementById('sortBomN').textContent = nb + (nb === 1 ? ' atleta' : ' atletas');
-  document.getElementById('sortAprN').textContent = na + (na === 1 ? ' atleta' : ' atletas');
-  document.getElementById('sortFixasN').textContent = nf + (nf === 1 ? ' dupla fixa' : ' duplas fixas');
+  document.getElementById('sortBomN').textContent = linhas(sortBom.value, 18).length;
+  document.getElementById('sortAprN').textContent = linhas(sortApr.value, 18).length;
+  document.getElementById('sortFixasN').textContent = linhas(sortFixas.value, MAX_NOME).length;
 }
-function sortLimparResultado(){
-  sortDuplas = []; sortRes.innerHTML = ''; sortAviso.hidden = true; sortHint.textContent = ''; sortUsar.disabled = true;
+function partes(nome){
+  const p = nome.split(/\s*&\s*/).filter(Boolean);
+  return p.length === 2 ? p : [nome];
 }
-function abrirSorteio(){
-  if(!qtdCamp) return;
+function desenharDuplas(){
+  sortRes.innerHTML = '';
+  sortDuplas.forEach((d, i) => {
+    const li = el('li', 'sort-dupla' + (d.tipo === 'Fixa' ? ' fixa' : d.tipo === 'Mesmo lado' ? ' mesmo' : ''));
+    li.style.animationDelay = (i * 45) + 'ms';
+    li.append(el('span', 'num', String(i + 1)));
+    const p = partes(d.n);
+    li.append(el('span', 'p', p[0]));
+    if(p[1]){ li.append(el('span', 'e', '&'), el('span', 'p', p[1])); }
+    li.append(el('span', 'tag', d.tipo));
+    sortRes.append(li);
+  });
+  sortResBox.hidden = !sortDuplas.length;
+  const t = sortDuplas.length;
+  document.getElementById('sortTotal').textContent = t + (t === 1 ? ' dupla' : ' duplas');
+  document.getElementById('sortJogosBox').hidden = sortModo === 'camp' || t < 2;
+  sortUsar.hidden = sortModo !== 'camp';
+  if(sortModo === 'camp'){
+    sortUsar.disabled = !(t >= 3 && t <= 64);
+    sortHint.textContent = t < 3 ? 'São necessárias pelo menos 3 duplas para montar a chave (agora: ' + t + ').' : t > 64 ? 'O máximo é 64 duplas (agora: ' + t + ').' : 'Na chave, os confrontos também são sorteados.';
+  } else { sortHint.textContent = ''; }
+}
+function desenharJogos(){
+  sortJogos.innerHTML = '';
+  sortConfr.forEach((j, i) => {
+    const li = el('li', 'sort-jogo' + (j.b ? '' : ' folga'));
+    li.style.animationDelay = (i * 60) + 'ms';
+    if(j.b){
+      li.append(el('span', 'lbl-j', 'Jogo ' + (i + 1)), el('span', 'd', j.a), el('span', 'x', '×'), el('span', 'd', j.b));
+    } else {
+      li.append(el('span', 'lbl-j', 'Folga'), el('span', 'd', j.a + ' espera o próximo jogo'));
+    }
+    sortJogos.append(li);
+  });
+  sortJogosSec.hidden = !sortConfr.length;
+  const nj = sortConfr.filter((j) => j.b).length;
+  document.getElementById('sortJogosN').textContent = nj + (nj === 1 ? ' jogo' : ' jogos');
+  document.getElementById('sortConfrontos').textContent = sortConfr.length ? '⚔️ Sortear confrontos de novo' : '⚔️ Sortear confrontos';
+}
+function abrirSorteio(modo){
+  sortModo = modo === 'camp' ? 'camp' : 'livre';
+  if(sortModo === 'camp' && !qtdCamp) return;
   let r = {};
-  try{ r = JSON.parse(localStorage.getItem(SORTEIO_KEY + qtdCamp.id)) || {}; }catch(e){}
+  try{ r = JSON.parse(localStorage.getItem(sortChave())) || {}; }catch(e){}
   sortBom.value = r.bom || ''; sortApr.value = r.apr || ''; sortFixas.value = r.fixas || '';
-  sortLimparResultado(); sortContar(); sortListarCamps();
+  sortDuplas = Array.isArray(r.duplas) ? r.duplas : []; sortConfr = Array.isArray(r.jogos) ? r.jogos : [];
+  sortAviso.hidden = true;
+  document.querySelector('.sort-kicker').textContent = sortModo === 'camp' ? nomeDe(qtdCamp) : 'Futvôlei';
+  sortContar(); desenharDuplas(); desenharJogos();
   qtdPanel.classList.remove('open');
   sorteioPanel.classList.add('open');
-  sortBom.focus();
+  sorteioPanel.scrollTop = 0;
 }
-function sortListarCamps(){
-  const sel = document.getElementById('sortCamp');
-  sel.innerHTML = '';
-  CAMPEONATOS.forEach((c) => {
-    const o = document.createElement('option');
-    o.value = c.id; o.textContent = nomeDe(c) + (ativoDe(c) ? ' · ' + qtdDe(c) + ' duplas' : ' · ainda sem chave');
-    if(qtdCamp && c.id === qtdCamp.id) o.selected = true;
-    sel.append(o);
-  });
-  if(adminMode){
-    const nv = document.createElement('option');
-    nv.value = '__novo'; nv.textContent = '＋ Novo campeonato';
-    sel.append(nv);
-  }
-  sortUsar.textContent = adminMode ? 'Usar estas duplas na chave' : '🔒 Entrar para usar na chave';
-}
-function abrirSorteioDe(c){
-  if(!c) return;
-  abrirQtd(c);
-  abrirSorteio();
-}
-document.getElementById('sortCamp').addEventListener('change', (e) => {
-  const v = e.target.value;
-  if(v === '__novo' && adminMode){ sorteioPanel.classList.remove('open'); novoCampeonato(); abrirSorteio(); return; }
-  abrirSorteioDe(CAMPEONATOS.find((c) => c.id === v));
-});
-document.getElementById('sortFab').addEventListener('click', () => {
-  const naChave = !document.body.classList.contains('view-home') && atual;
-  abrirSorteioDe(naChave ? atual : (CAMPEONATOS.find(ativoDe) || CAMPEONATOS[0]));
-  sortDoFab = true;
-});
 function fecharSorteio(){
   sorteioPanel.classList.remove('open');
-  if(sortDoFab){ sortDoFab = false; return; }   // aberto pelo botão "+": só fecha
-  qtdPanel.classList.add('open');
+  if(sortModo === 'camp') qtdPanel.classList.add('open');
 }
 function sortear(){
   const bom = embaralhar(linhas(sortBom.value, 18)), apr = embaralhar(linhas(sortApr.value, 18));
@@ -1953,45 +2014,59 @@ function sortear(){
   const resto = bom.length > n ? bom.slice(n) : apr.slice(n);
   const ladoResto = bom.length > n ? 'lado bom' : 'lado aprendiz';
   if(resto.length){
-    avisos.push('Os lados têm tamanhos diferentes: ' + resto.length + (resto.length === 1 ? ' atleta' : ' atletas') + ' do ' + ladoResto + ' ' + (resto.length === 1 ? 'sobrou' : 'sobraram') + '.');
+    avisos.push('Os lados têm tamanhos diferentes: ' + resto.length + (resto.length === 1 ? ' atleta' : ' atletas') + ' do ' + ladoResto + ' ' + (resto.length === 1 ? 'sobrou' : 'sobraram') + (resto.length > 1 ? ' e fizeram dupla entre si.' : '.'));
     for(let i = 0; i + 1 < resto.length; i += 2){ duplas.push({n: resto[i] + ' & ' + resto[i + 1], tipo: 'Mesmo lado'}); }
     if(resto.length % 2) avisos.push(resto[resto.length - 1] + ' ficou sem dupla. Coloque mais um atleta ou forme uma dupla fixa.');
   }
   fixas.forEach((f) => duplas.push({n: f, tipo: 'Fixa'}));
-  sortDuplas = duplas;
-  sortRes.innerHTML = '';
-  duplas.forEach((d) => {
-    const li = el('li');
-    li.append(el('span', 'tag', d.tipo), el('span', '', d.n));
-    sortRes.append(li);
-  });
+  if(!duplas.length) avisos.push('Escreva os nomes nas listas para sortear.');
+  sortDuplas = duplas; sortConfr = [];
   sortAviso.hidden = !avisos.length; sortAviso.textContent = avisos.join(' ');
-  const t = duplas.length;
-  if(t >= 3 && t <= 64){
-    sortUsar.disabled = false;
-    sortHint.textContent = t + ' duplas no total. Toque em "Sortear duplas" de novo para refazer. Depois, a ordem da chave também é sorteada entre todas elas.';
-  } else {
-    sortUsar.disabled = true;
-    sortHint.textContent = t < 3 ? 'É preciso ter pelo menos 3 duplas para montar a chave (agora: ' + t + ').' : 'O máximo é 64 duplas (agora: ' + t + ').';
+  desenharDuplas(); desenharJogos(); sortSalvarRascunho();
+  if(duplas.length) sortResBox.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function sortearConfrontos(){
+  const lista = embaralhar(sortDuplas.map((d) => d.n));
+  sortConfr = [];
+  for(let i = 0; i < lista.length; i += 2){ sortConfr.push({a: lista[i], b: lista[i + 1] || ''}); }
+  desenharJogos(); sortSalvarRascunho();
+  sortJogosSec.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function sortTexto(){
+  let t = '🎲 Sorteio de duplas\n' + sortDuplas.map((d, i) => (i + 1) + '. ' + d.n + (d.tipo === 'Fixa' ? ' (fixa)' : '')).join('\n');
+  if(sortConfr.length){
+    t += '\n\n⚔️ Confrontos\n' + sortConfr.map((j, i) => j.b ? 'Jogo ' + (i + 1) + ': ' + j.a + ' × ' + j.b : 'Folga: ' + j.a).join('\n');
   }
+  return t;
+}
+function sortCopiar(){
+  const b = document.getElementById('sortCopiar'), txt = sortTexto();
+  const ok = () => { b.textContent = '✅ Copiado'; setTimeout(() => { b.textContent = '📋 Copiar resultado'; }, 1800); };
+  const alt = () => {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    try{ document.execCommand('copy'); ok(); }catch(e){ b.textContent = 'Não deu pra copiar'; }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok, alt); } else { alt(); }
 }
 function sortUsarNaChave(){
-  if(!sortDuplas.length) return;
-  if(!adminMode){   // sem login dá pra sortear, mas montar a chave é só do organizador
-    sorteioPanel.classList.remove('open'); sortDoFab = false;
-    abrirLogin(); return;
-  }
+  if(!sortDuplas.length || sortModo !== 'camp') return;
+  if(!adminMode){ sorteioPanel.classList.remove('open'); abrirLogin(); return; }
   qtdNomes.value = sortDuplas.map((d) => d.n.slice(0, MAX_NOME)).join('\n');
-  qtdSortear.checked = true;   // sorteio entre as duplas: a ordem na chave também é aleatória
+  qtdSortear.checked = true;   // a ordem na chave também é sorteada
   sorteioPanel.classList.remove('open');
   qtdPanel.classList.add('open');
   atualizarHintQtd();
   qtdHint.textContent += ' · Toque em "Montar chaveamento" para sortear os confrontos.';
 }
 [sortBom, sortApr, sortFixas].forEach((t) => t.addEventListener('input', () => { sortContar(); sortSalvarRascunho(); }));
-document.getElementById('sorteioAbrir').addEventListener('click', abrirSorteio);
+document.getElementById('sorteioAbrir').addEventListener('click', () => abrirSorteio('camp'));
+document.getElementById('sortFab').addEventListener('click', () => abrirSorteio('livre'));
 document.getElementById('sortSortear').addEventListener('click', sortear);
-sortUsar.addEventListener('click', () => { sortDoFab = false; sortUsarNaChave(); });
+document.getElementById('sortConfrontos').addEventListener('click', sortearConfrontos);
+document.getElementById('sortCopiar').addEventListener('click', sortCopiar);
+sortUsar.addEventListener('click', sortUsarNaChave);
 document.getElementById('sortFechar').addEventListener('click', fecharSorteio);
 sorteioPanel.addEventListener('click', (e) => { if(e.target === sorteioPanel) fecharSorteio(); });
 
