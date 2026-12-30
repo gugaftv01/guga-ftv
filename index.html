@@ -312,6 +312,11 @@ body::after{animation:giraBolaCentro 45s linear infinite}
 .vista-acoes{display:flex;justify-content:center;margin-top:12px}
 #atletasBtn{background:rgba(242,193,78,.14);color:var(--gold-2);border:1.5px solid var(--gold);border-radius:999px;padding:9px 18px;font-weight:800;font-size:13px;cursor:pointer;transition:background .2s,transform .2s}
 #atletasBtn:hover,#atletasBtn:focus-visible{background:var(--gold);color:#241b06;transform:translateY(-2px);outline:none}
+#sortFab{display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:65;width:58px;height:58px;border-radius:50%;border:none;background:var(--gold);color:#241b06;font-size:34px;font-weight:800;line-height:1;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 3px rgba(242,193,78,.25)}
+#sortFab:hover,#sortFab:focus-visible{filter:brightness(1.08);box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 18px rgba(242,193,78,.7);outline:none}
+#sortFab:active{transform:scale(.94)}
+body.admin #sortFab{display:flex}
+#sortCamp option{background:#072530;color:var(--ink)}
 .card-sorteio{width:min(520px,100%);max-height:90vh;overflow:auto}
 .sort-lados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sort-lados .txt,.sort-fixas{margin-bottom:4px}
@@ -593,9 +598,13 @@ body.adm-fechado #adminBar,body.adm-fechado #admCamp{display:none!important}
   </form>
 </div>
 
+<button id="sortFab" type="button" aria-label="Sorteio de duplas" title="Sorteio de duplas">+</button>
+
 <div id="sorteioPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="sorteioTit">
   <div class="card card-sorteio">
     <h2 id="sorteioTit">Sorteio de duplas</h2>
+    <label class="lbl" for="sortCamp">Campeonato</label>
+    <select id="sortCamp" class="txt"></select>
     <p class="hint" style="margin:0 0 8px">Um nome por linha. Cada dupla sorteada sai com 1 atleta do lado bom e 1 do lado aprendiz.</p>
     <div class="sort-lados">
       <div>
@@ -1874,7 +1883,7 @@ const sortAviso = document.getElementById('sortAviso');
 const sortHint = document.getElementById('sortHint');
 const sortUsar = document.getElementById('sortUsar');
 const SORTEIO_KEY = 'ftv_sorteio_';
-let sortDuplas = [];
+let sortDuplas = [], sortDoFab = false;
 function linhas(t, max){ return t.split(/\r?\n/).map((x) => x.trim().slice(0, max)).filter(Boolean); }
 function sortSalvarRascunho(){
   if(!qtdCamp) return;
@@ -1894,13 +1903,43 @@ function abrirSorteio(){
   let r = {};
   try{ r = JSON.parse(localStorage.getItem(SORTEIO_KEY + qtdCamp.id)) || {}; }catch(e){}
   sortBom.value = r.bom || ''; sortApr.value = r.apr || ''; sortFixas.value = r.fixas || '';
-  sortLimparResultado(); sortContar();
+  sortLimparResultado(); sortContar(); sortListarCamps();
   qtdPanel.classList.remove('open');
   sorteioPanel.classList.add('open');
   sortBom.focus();
 }
+function sortListarCamps(){
+  const sel = document.getElementById('sortCamp');
+  sel.innerHTML = '';
+  CAMPEONATOS.forEach((c) => {
+    const o = document.createElement('option');
+    o.value = c.id; o.textContent = nomeDe(c) + (ativoDe(c) ? ' · ' + qtdDe(c) + ' duplas' : ' · ainda sem chave');
+    if(qtdCamp && c.id === qtdCamp.id) o.selected = true;
+    sel.append(o);
+  });
+  const nv = document.createElement('option');
+  nv.value = '__novo'; nv.textContent = '＋ Novo campeonato';
+  sel.append(nv);
+}
+function abrirSorteioDe(c){
+  if(!c) return;
+  abrirQtd(c);
+  abrirSorteio();
+}
+document.getElementById('sortCamp').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if(v === '__novo'){ sorteioPanel.classList.remove('open'); novoCampeonato(); abrirSorteio(); return; }
+  abrirSorteioDe(CAMPEONATOS.find((c) => c.id === v));
+});
+document.getElementById('sortFab').addEventListener('click', () => {
+  if(!adminMode) return;
+  const naChave = !document.body.classList.contains('view-home') && atual;
+  abrirSorteioDe(naChave ? atual : (CAMPEONATOS.find(ativoDe) || CAMPEONATOS[0]));
+  sortDoFab = true;
+});
 function fecharSorteio(){
   sorteioPanel.classList.remove('open');
+  if(sortDoFab){ sortDoFab = false; return; }   // aberto pelo botão "+": só fecha
   qtdPanel.classList.add('open');
 }
 function sortear(){
@@ -1947,7 +1986,7 @@ function sortUsarNaChave(){
 [sortBom, sortApr, sortFixas].forEach((t) => t.addEventListener('input', () => { sortContar(); sortSalvarRascunho(); }));
 document.getElementById('sorteioAbrir').addEventListener('click', abrirSorteio);
 document.getElementById('sortSortear').addEventListener('click', sortear);
-sortUsar.addEventListener('click', sortUsarNaChave);
+sortUsar.addEventListener('click', () => { sortDoFab = false; sortUsarNaChave(); });
 document.getElementById('sortFechar').addEventListener('click', fecharSorteio);
 sorteioPanel.addEventListener('click', (e) => { if(e.target === sorteioPanel) fecharSorteio(); });
 
