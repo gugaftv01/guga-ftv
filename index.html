@@ -670,6 +670,7 @@ body.adm-fechado #adminBar,body.adm-fechado #admCamp{display:none!important}
           <ol id="sortJogos" class="sort-jogos" aria-live="polite"></ol>
         </div>
       </div>
+      <button type="button" id="sortImagem" class="btn sort-wide">🖼️ Baixar imagem</button>
       <button type="button" id="sortCopiar" class="btn ghost sort-wide">📋 Copiar resultado</button>
       <div class="hint" id="sortHint"></div>
       <button type="button" id="sortUsar" class="btn sort-wide" hidden>Usar estas duplas na chave</button>
@@ -2066,6 +2067,124 @@ document.getElementById('sortFab').addEventListener('click', () => abrirSorteio(
 document.getElementById('sortSortear').addEventListener('click', sortear);
 document.getElementById('sortConfrontos').addEventListener('click', sortearConfrontos);
 document.getElementById('sortCopiar').addEventListener('click', sortCopiar);
+// ---------- imagem do sorteio (PNG pra mandar no WhatsApp) ----------
+let sortBolaImg = null;
+(function(){
+  try{
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--bola').trim();
+    const m = v.match(/^url\((['"]?)(data:[^'")]+)\1\)$/);
+    if(m){ const im = new Image(); im.onload = () => { sortBolaImg = im; }; im.src = m[2]; }
+  }catch(e){}
+})();
+const SORT_FONTE = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function sortCaber(cx, txt, peso, tam, max){
+  let t = tam;
+  cx.font = peso + ' ' + t + 'px ' + SORT_FONTE;
+  while(t > 16 && cx.measureText(txt).width > max){ t -= 1; cx.font = peso + ' ' + t + 'px ' + SORT_FONTE; }
+  return t;
+}
+function sortRetRed(cx, x, y, w, h, r){
+  cx.beginPath();
+  cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+}
+function sortDesenharImagem(){
+  const W = 1080, M = 64, GAP = 18;
+  const duplas = sortDuplas.map((d) => d.n);   // só os nomes: sem dizer se é fixa ou sorteada
+  const jogos = sortConfr;
+  const cols = duplas.length > 8 ? 2 : 1;
+  const linhasD = Math.ceil(duplas.length / cols);
+  const HD = 92, HJ = 104;
+  const topo = 250;
+  const altD = linhasD * (HD + GAP);
+  const altJ = jogos.length ? 90 + jogos.length * (HJ + GAP) : 0;
+  const H = Math.max(1080, topo + altD + altJ + 120);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d');
+  // fundo
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0f4550'); g.addColorStop(1, '#05222b');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if(sortBolaImg){ cx.globalAlpha = .08; const s = 760; cx.drawImage(sortBolaImg, W - s * .62, H - s * .7, s, s); cx.globalAlpha = 1; }
+  cx.fillStyle = '#f2c14e'; cx.fillRect(0, 0, W, 10);
+  // título
+  cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+  cx.fillStyle = '#ffd97a';
+  cx.font = '800 76px ' + SORT_FONTE;
+  cx.fillText('Sorteio Futevôlei', W / 2, 150);
+  cx.fillStyle = '#f2c14e'; cx.fillRect(W / 2 - 70, 182, 140, 6);
+  // duplas
+  const cw = (W - M * 2 - GAP * (cols - 1)) / cols;
+  // mesmo tamanho de letra em todas as duplas (o do nome mais comprido)
+  const tamD = Math.min.apply(null, [cols === 2 ? 32 : 40].concat(duplas.map((n) => sortCaber(cx, n, '700', cols === 2 ? 32 : 40, cw - 110))));
+  const wJ = W - M * 2, metJ = (wJ - 120) / 2 - 30;
+  const tamJ = Math.min.apply(null, [32].concat(jogos.map((j) => Math.min(sortCaber(cx, j.a, '700', 32, j.b ? metJ : wJ - 52), j.b ? sortCaber(cx, j.b, '700', 32, metJ) : 32))));
+  duplas.forEach((nome, i) => {
+    const c = cols === 2 ? Math.floor(i / linhasD) : 0, r = cols === 2 ? i % linhasD : i;
+    const x = M + c * (cw + GAP), y = topo + r * (HD + GAP);
+    sortRetRed(cx, x, y, cw, HD, 22);
+    cx.fillStyle = 'rgba(7,37,48,.92)'; cx.fill();
+    cx.lineWidth = 2; cx.strokeStyle = 'rgba(242,193,78,.45)'; cx.stroke();
+    cx.beginPath(); cx.arc(x + 46, y + HD / 2, 26, 0, Math.PI * 2); cx.fillStyle = '#f2c14e'; cx.fill();
+    cx.fillStyle = '#241b06'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '800 26px ' + SORT_FONTE; cx.fillText(String(i + 1), x + 46, y + HD / 2 + 1);
+    cx.textAlign = 'left'; cx.fillStyle = '#eaf4f4';
+    cx.font = '700 ' + tamD + 'px ' + SORT_FONTE;
+    cx.fillText(nome, x + 88, y + HD / 2 + 1);
+  });
+  // confrontos
+  if(jogos.length){
+    let y = topo + altD + 30;
+    cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#f2c14e';
+    cx.font = '800 34px ' + SORT_FONTE; cx.fillText('JOGOS', W / 2, y + 20);
+    y += 60;
+    jogos.forEach((j, i) => {
+      const w = W - M * 2;
+      sortRetRed(cx, M, y, w, HJ, 22);
+      cx.fillStyle = 'rgba(7,37,48,.92)'; cx.fill();
+      cx.lineWidth = 2; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.stroke();
+      cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillStyle = '#8fb3b5';
+      cx.font = '700 22px ' + SORT_FONTE; cx.fillText(j.b ? 'JOGO ' + (i + 1) : 'FOLGA', M + 26, y + 28);
+      const meio = y + HJ / 2 + 14;
+      cx.fillStyle = '#eaf4f4';
+      if(j.b){
+        cx.font = '700 ' + tamJ + 'px ' + SORT_FONTE;
+        cx.textAlign = 'left'; cx.fillText(j.a, M + 26, meio);
+        cx.textAlign = 'right'; cx.fillText(j.b, M + w - 26, meio);
+        cx.textAlign = 'center'; cx.fillStyle = '#f2c14e'; cx.font = '800 38px ' + SORT_FONTE; cx.fillText('×', W / 2, meio);
+      } else {
+        cx.font = '700 ' + tamJ + 'px ' + SORT_FONTE;
+        cx.textAlign = 'left'; cx.fillText(j.a, M + 26, meio);
+      }
+      y += HJ + GAP;
+    });
+  }
+  return cv;
+}
+function sortBaixarImagem(){
+  if(!sortDuplas.length) return;
+  const b = document.getElementById('sortImagem');
+  const cv = sortDesenharImagem();
+  // gera o arquivo na hora (sem esperar), pra o iPhone aceitar o compartilhamento
+  const url = cv.toDataURL('image/png');
+  const bin = atob(url.split(',')[1]), arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  const nomeArq = 'sorteio-futevolei.png';
+  const blob = new Blob([arr], {type: 'image/png'});
+  const baixar = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nomeArq;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  let arquivo = null;
+  try{ arquivo = new File([blob], nomeArq, {type: 'image/png'}); }catch(e){}
+  if(arquivo && navigator.canShare && navigator.canShare({files: [arquivo]})){
+    navigator.share({files: [arquivo], title: 'Sorteio Futevôlei'}).catch((e) => { if(!e || e.name !== 'AbortError') baixar(); });
+  } else { baixar(); }
+  b.textContent = '✅ Imagem pronta'; setTimeout(() => { b.textContent = '🖼️ Baixar imagem'; }, 1800);
+}
+document.getElementById('sortImagem').addEventListener('click', sortBaixarImagem);
 sortUsar.addEventListener('click', sortUsarNaChave);
 document.getElementById('sortFechar').addEventListener('click', fecharSorteio);
 sorteioPanel.addEventListener('click', (e) => { if(e.target === sorteioPanel) fecharSorteio(); });
