@@ -4,7 +4,7 @@
   },
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": false
     }
   }
 }
